@@ -1,10 +1,44 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Box, Typography } from '@mui/material';
 import TouchAppIcon from '@mui/icons-material/TouchApp';
 import { useStrings } from '../i18n/I18nContext';
 import { loadCardFlipCount, saveCardFlipCount } from '../storage';
 
 const FLIP_HINT_LIMIT = 3;
+
+function CardText({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const context = document.createElement('canvas').getContext('2d');
+    if (!context) return;
+
+    const fit = () => {
+      element.style.fontSize = '';
+      const style = getComputedStyle(element);
+      const defaultSize = parseFloat(style.fontSize);
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const widestWord = Math.max(1, ...text.split(/\s+/).map((word) =>
+        context.measureText(word).width + Math.max(0, word.length - 1) * (parseFloat(style.letterSpacing) || 0),
+      ));
+      const size = Math.min(defaultSize, defaultSize * element.clientWidth / widestWord);
+      element.style.fontSize = `${Math.max(18, size)}px`;
+    };
+
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+    fit();
+    return () => observer.disconnect();
+  }, [text]);
+
+  return (
+    <Typography ref={ref} variant="h4" fontWeight={700} sx={{ width: '100%', overflowWrap: 'anywhere' }}>
+      {text}
+    </Typography>
+  );
+}
 
 interface FlashcardProps {
   frontText: string;
@@ -40,6 +74,7 @@ export function Flashcard({
       onClick={handleClick}
       sx={{
         width: '100%',
+        minWidth: 0,
         maxWidth: 380,
         height: 280,
         mx: 'auto',
@@ -75,9 +110,7 @@ export function Flashcard({
             textAlign: 'center',
           }}
         >
-          <Typography variant="h4" fontWeight={700}>
-            {frontText}
-          </Typography>
+          <CardText text={frontText} />
           {frontTranscription && (
             <Typography variant="subtitle1" sx={{ opacity: 0.85, mt: 1 }}>
               [{frontTranscription}]
@@ -110,9 +143,7 @@ export function Flashcard({
             textAlign: 'center',
           }}
         >
-          <Typography variant="h4" fontWeight={700}>
-            {backText}
-          </Typography>
+          <CardText text={backText} />
           {backTranscription && (
             <Typography variant="subtitle1" sx={{ opacity: 0.85, mt: 1 }}>
               [{backTranscription}]
