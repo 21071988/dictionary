@@ -112,7 +112,7 @@ export function Flashcard({
         >
           <CardText text={frontText} />
           {frontTranscription && (
-            <Typography variant="subtitle1" sx={{ opacity: 0.85, mt: 1 }}>
+            <Typography variant="subtitle1" sx={{ opacity: 0.85, mt: 1, maxWidth: '100%', overflowWrap: 'anywhere' }}>
               [{frontTranscription}]
             </Typography>
           )}
@@ -145,7 +145,7 @@ export function Flashcard({
         >
           <CardText text={backText} />
           {backTranscription && (
-            <Typography variant="subtitle1" sx={{ opacity: 0.85, mt: 1 }}>
+            <Typography variant="subtitle1" sx={{ opacity: 0.85, mt: 1, maxWidth: '100%', overflowWrap: 'anywhere' }}>
               [{backTranscription}]
             </Typography>
           )}
