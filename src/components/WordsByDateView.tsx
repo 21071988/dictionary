@@ -35,12 +35,12 @@ export function WordsByDateView({ words }: { words: WordCard[] }) {
       <Dialog
         open={selectedDate !== null}
         onClose={close}
-        maxWidth={false}
+        maxWidth="sm"
         aria-labelledby="day-title"
         slotProps={{
           paper: {
             square: true,
-            sx: { mx: '8px', width: 'calc(100% - 16px)', maxWidth: 'none' },
+            sx: { mx: '8px', width: 'calc(100% - 16px)' },
           },
         }}
       >
