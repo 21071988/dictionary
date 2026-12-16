@@ -3,6 +3,7 @@ import type { LearningLanguage } from '../types';
 export interface DictionaryWord {
   word: string;
   translation: string;
+  topic?: string;
   /** Optional pronunciation hint, e.g. IPA or a simplified respelling. */
   transcription?: string;
 }

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { pickRandomWords } from '../dictionaries/randomWords';
+import type { DictionaryWord } from '../dictionaries/types';
 import { useAuth } from '../auth/AuthContext';
 import { planImportMerge, type ImportedCard } from '../importExport';
 import type { WordCard, WordCardInput } from '../types';
@@ -173,5 +175,19 @@ export function useWords() {
     [authFetch],
   );
 
-  return { words, isLoading, addWord, updateWord, deleteWord, importWords, incrementKnownCount };
+  const addRandomWords = useCallback(async (source: DictionaryWord[]) => {
+    // The local cache may be stale or belong to the previous learning language.
+    const current = await authFetch<WordCardDto[]>('/api/words/');
+    const batch = pickRandomWords(source, current);
+    if (!batch) return null;
+
+    const { created } = await authFetch<{ created: WordCardDto[] }>('/api/words/bulk/', {
+      method: 'POST',
+      body: JSON.stringify({ create: batch.cards.map(toBody), update: [] }),
+    });
+    setWords((prev) => [...prev, ...created.map(fromDto)]);
+    return { topic: batch.topic, count: created.length };
+  }, [authFetch]);
+
+  return { words, isLoading, addRandomWords, addWord, updateWord, deleteWord, importWords, incrementKnownCount };
 }

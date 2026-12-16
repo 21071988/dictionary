@@ -12,25 +12,34 @@ function CardText({ text }: { text: string }) {
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const context = document.createElement('canvas').getContext('2d');
-    if (!context) return;
 
     const fit = () => {
+      const available = element.clientWidth - 2;
+      if (available <= 0) return;
+
+      // Measure the longest unbreakable segment using the browser's actual font and layout.
       element.style.fontSize = '';
-      const style = getComputedStyle(element);
-      const defaultSize = parseFloat(style.fontSize);
-      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      const widestWord = Math.max(1, ...text.split(/\s+/).map((word) =>
-        context.measureText(word).width + Math.max(0, word.length - 1) * (parseFloat(style.letterSpacing) || 0),
-      ));
-      const size = Math.min(defaultSize, defaultSize * element.clientWidth / widestWord);
-      element.style.fontSize = `${Math.max(18, size)}px`;
+      element.style.overflowWrap = 'normal';
+      element.style.width = 'min-content';
+      let size = parseFloat(getComputedStyle(element).fontSize);
+      let required = element.offsetWidth;
+      while (required > available && size > 18) {
+        size = Math.max(18, Math.floor(size * available / required));
+        element.style.fontSize = `${size}px`;
+        required = element.offsetWidth;
+      }
+      element.style.width = '';
+      element.style.overflowWrap = '';
     };
 
     const observer = new ResizeObserver(fit);
     observer.observe(element);
     fit();
-    return () => observer.disconnect();
+    document.fonts.addEventListener('loadingdone', fit);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', fit);
+    };
   }, [text]);
 
   return (

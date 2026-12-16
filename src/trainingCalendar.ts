@@ -7,10 +7,10 @@ export function localDateKey(timestamp: number): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-export function groupWordsByDate(words: WordCard[], knownThreshold: number): Map<string, WordCard[]> {
+export function groupWordsByDate(words: WordCard[], knownThreshold?: number): Map<string, WordCard[]> {
   const grouped = new Map<string, WordCard[]>();
   for (const word of words) {
-    if (word.knownCount >= knownThreshold) continue;
+    if (knownThreshold !== undefined && word.knownCount >= knownThreshold) continue;
     const key = localDateKey(word.createdAt);
     const dateWords = grouped.get(key);
     if (dateWords) dateWords.push(word);
@@ -34,4 +34,9 @@ export function monthCells(month: Date): Array<number | null> {
     ...Array.from({ length: leadingEmptyCells }, () => null),
     ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
   ];
+}
+
+export function sortByDanishWord(words: WordCard[]): WordCard[] {
+  const collator = new Intl.Collator('da', { sensitivity: 'base' });
+  return [...words].sort((a, b) => collator.compare(a.word, b.word));
 }

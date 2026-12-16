@@ -11,6 +11,7 @@ export type WordCardInput = Pick<WordCard, 'word' | 'translation' | 'transcripti
 
 export type ViewKey =
   | 'dictionary'
+  | 'wordsByDate'
   | 'add'
   | 'training'
   | 'exportImport'
