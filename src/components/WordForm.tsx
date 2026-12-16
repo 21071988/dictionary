@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Autocomplete, Button, Stack, TextField } from '@mui/material';
 import type { WordCard, WordCardInput } from '../types';
 import { useStrings } from '../i18n/I18nContext';
-import { getDictionariesForLanguage } from '../dictionaries';
+import { useDictionaries } from '../dictionaries';
 import { findWordSuggestions } from '../dictionaries/suggestions';
 import { useProfile } from '../profile/ProfileContext';
 import { hasDuplicateWord } from '../wordValidation';
@@ -22,13 +22,14 @@ export function WordForm({ initial, submitLabel, onSubmit, autoFocusWord, existi
   const [translation, setTranslation] = useState(initial?.translation ?? '');
   const [transcription, setTranscription] = useState(initial?.transcription ?? '');
   const wordInputRef = useRef<HTMLInputElement | null>(null);
+  const dictionaries = useDictionaries(profile.learningLanguage);
   const dictionaryWords = useMemo(
-    () => getDictionariesForLanguage(profile.learningLanguage).flatMap((source) => source.words),
-    [profile.learningLanguage],
+    () => dictionaries.flatMap((source) => source.words),
+    [dictionaries],
   );
   const suggestions = useMemo(
-    () => findWordSuggestions(dictionaryWords, word),
-    [dictionaryWords, word],
+    () => findWordSuggestions(dictionaryWords, word, profile.learningLanguage),
+    [dictionaryWords, word, profile.learningLanguage],
   );
 
   useEffect(() => {

@@ -28,6 +28,7 @@ import AddCircleIcon from '@mui/icons-material/AddCircle';
 import SchoolIcon from '@mui/icons-material/School';
 import ImportExportIcon from '@mui/icons-material/ImportExport';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
+import DateRangeIcon from '@mui/icons-material/DateRange';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import PeopleIcon from '@mui/icons-material/People';
 import LogoutIcon from '@mui/icons-material/Logout';
@@ -35,6 +36,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import { useWords } from './hooks/useWords';
 import { useProgress } from './hooks/useProgress';
 import { useFriends } from './hooks/useFriends';
+import { WordsByDateView } from './components/WordsByDateView';
 import { DictionaryView } from './components/DictionaryView';
 import { AddCardView } from './components/AddCardView';
 import { TrainingView } from './components/TrainingView';
@@ -60,7 +62,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isDesktop = useMediaQuery('(min-width:900px)');
   const { user, logout } = useAuth();
-  const { words, isLoading: wordsLoading, addWord, updateWord, deleteWord, importWords, incrementKnownCount } =
+  const { words, isLoading: wordsLoading, addRandomWords, addWord, updateWord, deleteWord, importWords, incrementKnownCount } =
     useWords();
   const { recordAnswer } = useProgress();
   const { listIncomingRequests } = useFriends();
@@ -73,6 +75,7 @@ export default function App() {
   >(
     () => [
       { key: 'dictionary', path: '/', label: strings.nav.dictionary, icon: <MenuBookIcon /> },
+      { key: 'wordsByDate', path: '/words-by-date', label: strings.nav.wordsByDate, icon: <DateRangeIcon /> },
       { key: 'add', path: '/add', label: strings.nav.add, icon: <AddCircleIcon /> },
       { key: 'training', path: '/training', label: strings.nav.training, icon: <SchoolIcon /> },
       {
@@ -139,7 +142,11 @@ export default function App() {
           />
         }
       />
-      <Route path="/add" element={<AddCardView words={words} onAdd={addWord} />} />
+      <Route path="/words-by-date" element={<WordsByDateView words={words} />} />
+      <Route
+        path="/add"
+        element={<AddCardView words={words} onAdd={addWord} onAddRandom={addRandomWords} />}
+      />
       <Route
         path="/training"
         element={

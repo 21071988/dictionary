@@ -4,6 +4,7 @@
   },
   "nav": {
     "dictionary": "Dictionnaire",
+    "wordsByDate": "Mots par date",
     "add": "Ajouter",
     "training": "Entraînement",
     "exportImport": "Exporter / Importer",
@@ -14,6 +15,7 @@
     "menu": "Menu"
   },
   "dictionary": {
+    "close": "Fermer",
     "searchPlaceholder": "Rechercher un mot ou une traduction",
     "empty": "Le dictionnaire est vide. Ajoutez votre première carte dans l'onglet \"Ajouter\".",
     "noResults": "Aucun résultat",
@@ -53,6 +55,8 @@
     "save": "Enregistrer"
   },
   "addCard": {
+    "random": "Ajouter 5 mots au hasard",
+    "noRandomWords": "Aucun thème ne contient encore 5 mots nouveaux.",
     "title": "Nouvelle carte",
     "submit": "Ajouter au dictionnaire",
     "added": "Carte ajoutée"

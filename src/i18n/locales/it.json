@@ -4,6 +4,7 @@
   },
   "nav": {
     "dictionary": "Dizionario",
+    "wordsByDate": "Parole per data",
     "add": "Aggiungi",
     "training": "Allenamento",
     "exportImport": "Esporta / Importa",
@@ -14,6 +15,7 @@
     "menu": "Menu"
   },
   "dictionary": {
+    "close": "Chiudi",
     "searchPlaceholder": "Cerca parola o traduzione",
     "empty": "Il dizionario è vuoto. Aggiungi la tua prima scheda nella scheda \"Aggiungi\".",
     "noResults": "Nessun risultato",
@@ -53,6 +55,8 @@
     "save": "Salva"
   },
   "addCard": {
+    "random": "Aggiungi 5 parole casuali",
+    "noRandomWords": "Non restano 5 parole nuove dello stesso argomento.",
     "title": "Nuova scheda",
     "submit": "Aggiungi al dizionario",
     "added": "Scheda aggiunta"

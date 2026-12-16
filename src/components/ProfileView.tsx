@@ -25,7 +25,7 @@ import {
 import { useProfile } from '../profile/ProfileContext';
 import { useStrings, interpolate } from '../i18n/I18nContext';
 import { APP_LANGUAGES, LEARNING_LANGUAGES, type AppLanguage, type LearningLanguage, type WordCard, type WordCardInput } from '../types';
-import { getDictionariesForLanguage } from '../dictionaries';
+import { useDictionaries } from '../dictionaries';
 
 const MAX_IMPORT = 10;
 
@@ -46,7 +46,7 @@ export function ProfileView({ onImportWord }: ProfileViewProps) {
   const [importMessage, setImportMessage] = useState('');
   const [importing, setImporting] = useState(false);
 
-  const dictionaries = getDictionariesForLanguage(profile.learningLanguage);
+  const dictionaries = useDictionaries(profile.learningLanguage);
   const selectedDictionary = dictionaries.find((d) => d.id === selectedDictionaryId);
 
   const handleLearningLanguageChange = async (e: SelectChangeEvent) => {

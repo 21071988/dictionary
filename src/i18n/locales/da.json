@@ -4,6 +4,7 @@
   },
   "nav": {
     "dictionary": "Ordbog",
+    "wordsByDate": "Ord efter dato",
     "add": "Tilføj",
     "training": "Træning",
     "exportImport": "Eksporter / Importer",
@@ -14,6 +15,7 @@
     "menu": "Menu"
   },
   "dictionary": {
+    "close": "Luk",
     "searchPlaceholder": "Søg efter ord eller oversættelse",
     "empty": "Ordbogen er tom. Tilføj dit første kort under fanen \"Tilføj\".",
     "noResults": "Intet fundet",
@@ -53,6 +55,8 @@
     "save": "Gem"
   },
   "addCard": {
+    "random": "Tilføj 5 tilfældige ord",
+    "noRandomWords": "Ingen emner har 5 nye ord tilbage.",
     "title": "Nyt kort",
     "submit": "Tilføj til ordbog",
     "added": "Kort tilføjet"

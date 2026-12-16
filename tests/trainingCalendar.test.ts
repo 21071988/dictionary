@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { groupWordsByDate, localDateKey, monthCells, toggleSelectedDate } from '../src/trainingCalendar.ts';
+import { groupWordsByDate, localDateKey, monthCells, sortByDanishWord, toggleSelectedDate } from '../src/trainingCalendar.ts';
 import type { WordCard } from '../src/types.ts';
 
 test('groups cards by the user local creation date', () => {
@@ -40,4 +40,14 @@ test('excludes fully learned cards and dates with no remaining cards at the curr
   assert.equal(grouped.has('2026-10-10'), false);
   assert.equal(groupWordsByDate(words, 2).size, 0);
   assert.equal(groupWordsByDate(words, 5).get('2026-10-10')?.length, 1);
+});
+
+test('browsing a date includes learned words and uses Danish alphabetical order', () => {
+  const createdAt = new Date(2026, 11, 16, 12).getTime();
+  const words = ['Ål', 'ø', 'Zebra', 'æble', 'bil'].map((word, id) => ({
+    id, word, translation: '', transcription: '', createdAt, knownCount: 5,
+  }));
+  const day = groupWordsByDate(words).get('2026-12-16')!;
+  assert.deepEqual(sortByDanishWord(day).map(card => card.word), ['bil', 'Zebra', 'æble', 'ø', 'Ål']);
+  assert.equal(day[0].word, 'Ål');
 });

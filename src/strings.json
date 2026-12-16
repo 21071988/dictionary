@@ -4,6 +4,7 @@
   },
   "nav": {
     "dictionary": "Dictionary",
+    "wordsByDate": "Words by date",
     "add": "Add",
     "training": "Training",
     "exportImport": "Export / Import",
@@ -14,6 +15,7 @@
     "menu": "Menu"
   },
   "dictionary": {
+    "close": "Close",
     "searchPlaceholder": "Search word or translation",
     "empty": "The dictionary is empty. Add your first card on the \"Add\" tab.",
     "noResults": "Nothing found",
@@ -53,6 +55,8 @@
     "save": "Save"
   },
   "addCard": {
+    "random": "Add 5 random words",
+    "noRandomWords": "No topic has 5 new words left.",
     "title": "New card",
     "submit": "Add to dictionary",
     "added": "Card added"
