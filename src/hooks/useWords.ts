@@ -1,3 +1,4 @@
+import { useProfile } from '../profile/ProfileContext';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pickRandomWords } from '../dictionaries/randomWords';
 import type { DictionaryWord } from '../dictionaries/types';
@@ -37,20 +38,18 @@ function toBody(input: WordCardInput) {
 export function useWords() {
   const { user, authFetch } = useAuth();
   const userId = user?.id ?? null;
-  const [cacheUserId, setCacheUserId] = useState(userId);
-  const [words, setWords] = useState<WordCard[]>(() => userId === null ? [] : loadWords(userId));
+  // AppContent remounts when the account or confirmed language changes.
+  const { confirmedLanguage } = useProfile();
+  const [words, setWords] = useState<WordCard[]>(() =>
+    userId !== null && confirmedLanguage ? loadWords(userId, confirmedLanguage) : [],
+  );
   const [isLoading, setIsLoading] = useState(userId !== null);
-  if (cacheUserId !== userId) {
-    setCacheUserId(userId);
-    setWords(userId === null ? [] : loadWords(userId));
-    setIsLoading(userId !== null);
-  }
   const wordsRef = useRef(words);
   wordsRef.current = words;
 
   useEffect(() => {
-    if (userId !== null && cacheUserId === userId) saveWords(userId, words);
-  }, [userId, cacheUserId, words]);
+    if (userId !== null && confirmedLanguage) saveWords(userId, confirmedLanguage, words);
+  }, [userId, confirmedLanguage, words]);
 
   useEffect(() => {
     if (userId === null) return;

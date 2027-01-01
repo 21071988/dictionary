@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Box, Button, Snackbar, Alert, Typography, Paper } from '@mui/material';
 import type { WordCard, WordCardInput } from '../types';
 import { useProfile } from '../profile/ProfileContext';
-import type { DictionaryWord } from '../dictionaries/types';
+import { useDictionaries, type DictionaryWord } from '../dictionaries';
 import { WordForm } from './WordForm';
 import { useStrings } from '../i18n/I18nContext';
 
@@ -15,6 +15,7 @@ interface AddCardViewProps {
 export function AddCardView({ words, onAdd, onAddRandom }: AddCardViewProps) {
   const strings = useStrings();
   const { profile } = useProfile();
+  const [dictionary] = useDictionaries(profile.learningLanguage);
   const [adding, setAdding] = useState(false);
   const [feedback, setFeedback] = useState<{
     severity: 'success' | 'info' | 'error';
@@ -24,8 +25,7 @@ export function AddCardView({ words, onAdd, onAddRandom }: AddCardViewProps) {
   const handleRandom = async () => {
     setAdding(true);
     try {
-      const { frBasics } = await import('../dictionaries/sources/fr');
-      const result = await onAddRandom(frBasics.words);
+      const result = await onAddRandom(dictionary.words);
       setFeedback(result
         ? { severity: 'success', message: `${strings.dictionary.addedLabel} ${result.count} · ${result.topic}` }
         : { severity: 'info', message: strings.addCard.noRandomWords });
@@ -57,7 +57,7 @@ export function AddCardView({ words, onAdd, onAddRandom }: AddCardViewProps) {
         />
       </Paper>
 
-      {profile.learningLanguage === 'fr' && (
+      {dictionary?.words.some((entry) => entry.topic) && (
         <Box sx={{ mt: 'auto', pt: 2 }}>
           <Button
             fullWidth

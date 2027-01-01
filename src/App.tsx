@@ -1,7 +1,9 @@
+import { useProfile } from './profile/ProfileContext';
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   AppBar,
+  LinearProgress,
   Box,
   BottomNavigation,
   BottomNavigationAction,
@@ -27,7 +29,6 @@ import MenuBookIcon from '@mui/icons-material/MenuBook';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import SchoolIcon from '@mui/icons-material/School';
 import ImportExportIcon from '@mui/icons-material/ImportExport';
-import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import DateRangeIcon from '@mui/icons-material/DateRange';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import PeopleIcon from '@mui/icons-material/People';
@@ -57,6 +58,14 @@ import type { PrimaryField, ViewKey } from './types';
 const DRAWER_WIDTH = 220;
 
 export default function App() {
+  const { user } = useAuth();
+  const { loaded, confirmedLanguage } = useProfile();
+  const { pathname } = useLocation();
+  if (user && !loaded && pathname !== '/reset-password') return <LinearProgress />;
+  return <AppContent key={`${user?.id}:${confirmedLanguage}`} />;
+}
+
+function AppContent() {
   const strings = useStrings();
   const [primaryField, setPrimaryField] = useState<PrimaryField>(() => loadPrimaryField());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -83,12 +92,6 @@ export default function App() {
         path: '/export-import',
         label: strings.nav.exportImport,
         icon: <ImportExportIcon />,
-      },
-      {
-        key: 'missingTranslation',
-        path: '/missing-translation',
-        label: strings.nav.missingTranslation,
-        icon: <ReportProblemIcon />,
       },
       {
         key: 'progress',
@@ -179,7 +182,7 @@ export default function App() {
       <Route path="/progress" element={<ProgressView />} />
       <Route path="/friends" element={<FriendsView />} />
       <Route path="/friends/:friendId" element={<FriendProgressView />} />
-      <Route path="/profile" element={<ProfileView onImportWord={addWord} />} />
+      <Route path="/profile" element={<ProfileView />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

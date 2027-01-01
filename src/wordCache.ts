@@ -1,10 +1,10 @@
-import type { WordCard } from './types';
+import type { LearningLanguage, WordCard } from './types';
 
-const cacheKey = (userId: number) => `dict-app:words:${userId}`;
+const cacheKey = (userId: number, language: LearningLanguage) => `dict-app:words:${userId}:${language}`;
 
-export function loadWords(userId: number): WordCard[] {
+export function loadWords(userId: number, language: LearningLanguage): WordCard[] {
   try {
-    const data: unknown = JSON.parse(localStorage.getItem(cacheKey(userId)) ?? '[]');
+    const data: unknown = JSON.parse(localStorage.getItem(cacheKey(userId, language)) ?? '[]');
     if (!Array.isArray(data)) return [];
     return data.filter((card): card is WordCard =>
       card !== null && typeof card === 'object' &&
@@ -18,10 +18,10 @@ export function loadWords(userId: number): WordCard[] {
   }
 }
 
-export function saveWords(userId: number, words: WordCard[]): void {
+export function saveWords(userId: number, language: LearningLanguage, words: WordCard[]): void {
   try {
     // Import placeholders have temporary ids and must not survive a reload.
-    localStorage.setItem(cacheKey(userId), JSON.stringify(words.filter((word) => word.id > 0)));
+    localStorage.setItem(cacheKey(userId, language), JSON.stringify(words.filter((word) => word.id > 0)));
   } catch {
     // Storage may be full or disabled; keep the in-memory dictionary usable.
   }
