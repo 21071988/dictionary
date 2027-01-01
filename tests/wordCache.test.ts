@@ -20,22 +20,22 @@ const card = (id: number, word = 'hund'): WordCard => ({
 });
 
 test('persists words per user and excludes temporary import cards', () => {
-  saveWords(1, [card(1), card(-1)]);
-  saveWords(2, [card(2)]);
-  assert.deepEqual(loadWords(1), [card(1)]);
-  assert.deepEqual(loadWords(2), [card(2)]);
-  assert.deepEqual(loadWords(3), []);
-  saveWords(1, []);
-  assert.deepEqual(loadWords(1), []);
+  saveWords(1, 'da', [card(1), card(-1)]);
+  saveWords(2, 'da', [card(2)]);
+  assert.deepEqual(loadWords(1, 'da'), [card(1)]);
+  assert.deepEqual(loadWords(2, 'da'), [card(2)]);
+  assert.deepEqual(loadWords(3, 'da'), []);
+  saveWords(1, 'da', []);
+  assert.deepEqual(loadWords(1, 'da'), []);
 });
 
 test('handles malformed and invalid cached words', () => {
-  storage.set('dict-app:words:1', '{');
-  assert.deepEqual(loadWords(1), []);
-  storage.set('dict-app:words:1', '{}');
-  assert.deepEqual(loadWords(1), []);
-  storage.set('dict-app:words:1', JSON.stringify([null, {}, { ...card(1), word: 1 }, card(2)]));
-  assert.deepEqual(loadWords(1), [card(2)]);
+  storage.set('dict-app:words:1:da', '{');
+  assert.deepEqual(loadWords(1, 'da'), []);
+  storage.set('dict-app:words:1:da', '{}');
+  assert.deepEqual(loadWords(1, 'da'), []);
+  storage.set('dict-app:words:1:da', JSON.stringify([null, {}, { ...card(1), word: 1 }, card(2)]));
+  assert.deepEqual(loadWords(1, 'da'), [card(2)]);
 });
 
 test('unavailable storage does not prevent using the dictionary', () => {
@@ -43,8 +43,8 @@ test('unavailable storage does not prevent using the dictionary', () => {
     configurable: true,
     get() { throw new Error('Storage disabled'); },
   });
-  assert.deepEqual(loadWords(1), []);
-  assert.doesNotThrow(() => saveWords(1, [card(1)]));
+  assert.deepEqual(loadWords(1, 'da'), []);
+  assert.doesNotThrow(() => saveWords(1, 'da', [card(1)]));
 });
 
 test('refreshes cached words and appends new backend words without duplicates', () => {
@@ -65,4 +65,13 @@ test('background fetch preserves additions, edits and deletions made during load
     mergeFetchedWords(current, [card(1), card(2), card(3), card(4)], cached),
     [edited, card(3), card(4)],
   );
+});
+
+test('keeps languages separate and ignores the legacy mixed cache', () => {
+  storage.set('dict-app:words:1', JSON.stringify([card(1)]));
+  saveWords(1, 'da', [card(1)]);
+  assert.deepEqual(loadWords(1, 'en'), []);
+  saveWords(1, 'en', [card(2, 'dog')]);
+  assert.deepEqual(loadWords(1, 'da'), [card(1)]);
+  assert.deepEqual(loadWords(1, 'en'), [card(2, 'dog')]);
 });

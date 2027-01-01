@@ -39,6 +39,7 @@ const DEFAULT_PROFILE: ProfileSettings = {
 interface ProfileContextValue {
   profile: ProfileSettings;
   loaded: boolean;
+  confirmedLanguage: LearningLanguage | null;
   updateProfile: (patch: Partial<ProfileSettings>) => Promise<void>;
   resetProgress: () => Promise<number>;
 }
@@ -94,7 +95,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   }, [authFetch]);
 
   const value = useMemo<ProfileContextValue>(
-    () => ({ profile, loaded, updateProfile, resetProgress }),
+    () => ({ profile, loaded, confirmedLanguage: profile === DEFAULT_PROFILE ? null : profile.learningLanguage, updateProfile, resetProgress }),
     [profile, loaded, updateProfile, resetProgress],
   );
 
